@@ -98,6 +98,9 @@ add_executable(
     ${FLEX_verilog_lexer_OUTPUTS}
 )
 
+# C++ standard (hif-core headers require C++17).
+target_compile_features(verilog2hif PRIVATE cxx_std_17)
+
 target_include_directories(
     verilog2hif PUBLIC
     ${PROJECT_SOURCE_DIR}/include
@@ -206,6 +209,10 @@ add_executable(
     ${BISON_vhdl_parser_OUTPUTS}
     ${FLEX_vhdl_lexer_OUTPUTS}
 )
+
+# C++ standard (hif-core headers require C++17).
+target_compile_features(vhdl2hif PRIVATE cxx_std_17)
+
 # Add includes.
 target_include_directories(
     vhdl2hif PUBLIC
