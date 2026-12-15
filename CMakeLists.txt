@@ -306,6 +306,8 @@ if(CLANG_TIDY_EXE)
         "${PROJECT_SOURCE_DIR}/src/*.cc"
         "${PROJECT_SOURCE_DIR}/src/*.c"
     )
+    # lex_wrapper.cpp is not part of any target, so it has no compile flags.
+    list(FILTER ALL_PROJECT_FILES EXCLUDE REGEX "/lex_wrapper\\.cpp$")
     add_custom_target(
         ${PROJECT_NAME}_clang_tidy
         COMMAND ${CLANG_TIDY_EXE}

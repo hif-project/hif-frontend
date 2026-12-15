@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include "hif/hif.hpp"
+
 /// @brief Perform the first step of the post-parsing refinements.
 /// @param o pointer to the system we are working on.
 /// @param sem the semantic we are going to use.
