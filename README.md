@@ -9,7 +9,7 @@ complete list of repositories and tools.
 
 ## Requirements
 
-- Linux (only supported/tested platform)
+- Linux (primary platform, tested in CI); macOS also works, see [Building on macOS](#building-on-macos)
 - CMake ≥ 3.20, a C++17 compiler (GCC or Clang)
 - Flex, Bison
 - Poco libraries (Foundation, Util, XML), required by hif-core
@@ -91,6 +91,47 @@ If Doxygen is available:
 ```sh
 cmake --build build --target frontend_documentation
 ```
+
+## Building on macOS
+
+Tested on Apple Silicon with AppleClang (Xcode Command Line Tools) and Homebrew. The steps are the same as on Linux, with these differences.
+
+Install the dependencies with Homebrew:
+
+```sh
+# Option 1: required packages only
+brew install cmake bison flex poco
+
+# Option 2: everything, including documentation and static analysis
+brew install cmake bison flex poco doxygen graphviz llvm
+```
+
+Build `hif-core` first, as described in its README (section "Building on macOS").
+
+Two settings are needed when configuring this repository:
+
+- **Bison**: macOS ships Bison 2.3, which fails with `bison: invalid option -- W`. Pass Homebrew's Bison 3.x to CMake with `-DBISON_EXECUTABLE`. CMake stores the choice in its cache, so changing the `PATH` is not enough, and the option must be given again after deleting `build/`.
+- **C++17**: the `hif-core` headers need C++17, and AppleClang defaults to an older standard (errors such as `no template named 'is_integral_v' in namespace 'std'`). Pass `-DCMAKE_CXX_STANDARD=17`. GCC on Linux already defaults to C++17.
+
+```sh
+cmake -B build \
+  -DBISON_EXECUTABLE="$(brew --prefix bison)/bin/bison" \
+  -DCMAKE_CXX_STANDARD=17
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+The configure output should show `Building parser with bison 3.x`.
+
+If `hif-core` is not a sibling directory, the library is `libhif.dylib` instead of `libhif.so`:
+
+```sh
+cmake -B build -DHIF_INCLUDE_DIR=/path/to/hif-core/include -DHIF_LIBRARY=/path/to/hif-core/build/libhif.dylib
+```
+
+For the clang-tidy targets, put Homebrew's `llvm` at the end of the `PATH` before configuring (`export PATH="$PATH:$(brew --prefix llvm)/bin"`), as in the `hif-core` README.
+
+`libhif.dylib` is a shared library: `verilog2hif` and `vhdl2hif` load it at every run, so rebuilding `hif-core` changes their behaviour without rebuilding this repository.
 
 ## License
 
